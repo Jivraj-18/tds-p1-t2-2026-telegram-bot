@@ -1,0 +1,18 @@
+[
+  {
+    "id": "life_expectancy_covid_ratio",
+    "timeout_seconds": 420,
+    "messages": [
+      "Among Brazil, China, India, Indonesia, Mexico, South Africa, and Turkey, using WHO Global Health Observatory data (indicator WHOSIS_000001, life expectancy at birth, both sexes), which country had the highest ratio of its life-expectancy LOSS from 2019 to 2021 to its life-expectancy GAIN from 2010 to 2019? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"country\": \"<country name>\"}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
+    ],
+    "expected": { "country": "Mexico" }
+  },
+  {
+    "id": "earthquake_magnitude_range_day",
+    "timeout_seconds": 420,
+    "messages": [
+      "Per the USGS earthquake catalog, among all earthquakes of magnitude 4.5 or higher recorded in June 2023, which single calendar date (UTC) had the widest range between its highest and lowest magnitude that day? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"date\": \"<YYYY-MM-DD>\"}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
+    ],
+    "expected": { "date": "2023-06-15" }
+  }
+]

@@ -24,24 +24,28 @@ def slugify(email):
 
 
 def extract_answer(replies):
-    """The student's final reply must be exactly one JSON object (no prose)."""
+    """The final reply must be one JSON object: {"answer": ..., "log_url": ...}.
+    Returns the parsed dict, or None if the last reply isn't a JSON object."""
     if not replies:
         return None
     try:
-        return json.loads(replies[-1].strip())
+        obj = json.loads(replies[-1].strip())
     except json.JSONDecodeError:
         return None
+    return obj if isinstance(obj, dict) else None
 
 
 def grade(collected, expected):
-    """Returns (correct: bool, detail: str)."""
+    """Returns (correct, detail, log_url). log_url is offline evidence, not
+    fetched here; a missing one is recorded (None) but doesn't affect correctness."""
     if collected.get("status") != "ok":
-        return False, collected.get("status", "not_attempted")
-    answer = extract_answer(collected.get("replies", []))
-    if answer is None:
-        return False, "format_error"
+        return False, collected.get("status", "not_attempted"), None
+    reply = extract_answer(collected.get("replies", []))
+    if reply is None or "answer" not in reply:
+        return False, "format_error", None
+    answer, log_url = reply["answer"], reply.get("log_url")
     ok = answer == expected
-    return ok, ("ok" if ok else f"expected {expected}, got {answer}")
+    return ok, ("ok" if ok else f"expected {expected}, got {answer}"), log_url
 
 
 def grade_student(email, questions, key, data_dir):
@@ -53,9 +57,9 @@ def grade_student(email, questions, key, data_dir):
             continue
 
         collected = json.loads(path.read_text())
-        correct, detail = grade(collected, key[q["id"]][email])
+        correct, detail, log_url = grade(collected, key[q["id"]][email])
         rows.append({"question_id": q["id"], "status": collected.get("status"),
-                     "correct": correct, "detail": detail})
+                     "correct": correct, "detail": detail, "log_url": log_url})
     return rows
 
 

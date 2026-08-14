@@ -3,8 +3,51 @@
     "id": "maternal_mortality_state",
     "timeout_seconds": 300,
     "messages": [
-      "Which state has the highest maternal mortality rate based on MOSPI data? Reply with ONLY a JSON object like {\"state\": \"<state name>\"}"
+      "Which state has the highest maternal mortality rate based on MOSPI data? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"state\": \"<state name>\"}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
     ],
-    "expected": { "state": "REPLACE_ME" }
+    "expected": { "state": "Assam" }
+  },
+  {
+    "id": "stats_mean_stdev",
+    "timeout_seconds": 300,
+    "randomize": { "values": "rng.sample(range(10, 500), 12)" },
+    "messages": [
+      "Given this list of numbers: $values -- compute the mean and the population standard deviation, each rounded to 2 decimal places. Reply with ONLY this JSON object and nothing else: {\"answer\": {\"mean\": <number>, \"stdev\": <number>}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
+    ],
+    "expected_code": "{'mean': round(statistics.mean(values), 2), 'stdev': round(statistics.pstdev(values), 2)}"
+  },
+  {
+    "id": "transactions_top_category",
+    "timeout_seconds": 300,
+    "randomize": {
+      "transactions": "[{'category': rng.choice(['food','travel','rent','shopping','utilities']), 'amount': rng.randint(100, 5000)} for _ in range(10)]"
+    },
+    "messages": [
+      "Here are today's transactions: $transactions -- first, how many transactions are there in total? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"count\": <number>}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}",
+      "Now, using that same list of transactions, which category has the highest total amount? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"category\": \"<name>\"}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
+    ],
+    "expected_code": "{'category': max({t['category'] for t in transactions}, key=lambda c: sum(t['amount'] for t in transactions if t['category'] == c))}"
+  },
+  {
+    "id": "compound_interest",
+    "timeout_seconds": 300,
+    "randomize": {
+      "principal": "rng.randint(1000, 50000)",
+      "rate": "round(rng.uniform(2, 12), 2)",
+      "years": "rng.randint(1, 10)"
+    },
+    "messages": [
+      "If you invest $principal at $rate% annual compound interest (compounded yearly) for $years years, what is the final amount? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"amount\": <number, rounded to 2 decimal places>}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
+    ],
+    "expected_code": "{'amount': round(principal * (1 + rate / 100) ** years, 2)}"
+  },
+  {
+    "id": "prime_count",
+    "timeout_seconds": 300,
+    "randomize": { "values": "rng.sample(range(2, 1000), 15)" },
+    "messages": [
+      "Given this list of numbers: $values -- how many of them are prime numbers? Reply with ONLY this JSON object and nothing else: {\"answer\": {\"count\": <number>}, \"log_url\": \"<public wget-able URL to your agent's JSONL log>\"}"
+    ],
+    "expected_code": "{'count': sum(1 for n in values if n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1)))}"
   }
 ]

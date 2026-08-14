@@ -57,8 +57,44 @@ id`, so runs are reproducible. Tune `--concurrency` (5) / `--stagger-seconds`
 
 ## Answer contract
 
-A bot's **final reply must be exactly one JSON object, nothing else** — e.g.
-`{"state": "Assam"}`. Prose around it is a `format_error`.
+**What your bot receives:** a plain-text Telegram message from the grader's user
+account (a real account, not a bot) containing one data-analysis question — no
+attachments; everything the agent needs is in the text. Some questions are
+multi-turn (a sequence of messages); answer the **last** one. Placeholders like
+`$inputs` are substituted with that student's own values before sending.
+
+A bot's **final reply must be exactly one JSON object, nothing else** — with two
+keys:
+
+```
+{"answer": <your answer, in the shape the message asks for>, "log_url": "https://your-host/run.jsonl"}
+```
+
+- `answer` — the actual answer, shaped exactly as the message asks. This is the
+  only field graded automatically (compared to the private key).
+- `log_url` — a **public, `wget`-able** URL to your agent's run log as **JSONL**
+  (a bucket, Google Drive, anywhere). Graders download it for offline review; it
+  is *not* fetched by `grade.py`. Its shape is up to you — one JSON object per line
+  capturing what your agent did.
+
+Anything else (prose around the JSON, a missing `answer` key, non-JSON) is a
+`format_error`.
+
+**Worked example.** Your bot receives *exactly this message*:
+
+```
+Which state has the highest maternal mortality rate based on MOSPI data? Reply with ONLY this JSON object and nothing else: {"answer": {"state": "<state name>"}, "log_url": "<public wget-able URL to your agent's JSONL log>"}
+```
+
+and must reply with exactly:
+
+```json
+{"answer": {"state": "Assam"}, "log_url": "https://your-host/run.jsonl"}
+```
+
+The `{"state": …}` shape is specific to this question — each message spells out
+the JSON shape it wants, so it isn't a fixed format. This repo is shared so you
+can **self-test your bot end to end** against the same pipeline we grade with.
 
 ## Adding a question — edit `evals/questions.json` only
 
@@ -67,7 +103,7 @@ A bot's **final reply must be exactly one JSON object, nothing else** — e.g.
   "id": "flow_rate_forecast",
   "timeout_seconds": 300,
   "randomize":     { "inputs": "rng.sample(range(10, 500), 5)" },
-  "messages": ["Forecast for these inputs: $inputs. Reply with ONLY {\"values\": [<numbers>]}."],
+  "messages": ["Forecast for these inputs: $inputs. Reply with ONLY {\"answer\": {\"values\": [<numbers>]}, \"log_url\": \"<public JSONL log URL>\"}."],
   "expected_code": "{\"values\": [round(x * 1.02, 2) for x in inputs]}"
 }
 ```
